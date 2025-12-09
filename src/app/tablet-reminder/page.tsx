@@ -152,7 +152,7 @@ export default function TabletReminderPage() {
               type="file"
               accept="image/*"
               ref={fileInputRef}
-              onChange={handleFilechange}
+              onChange={handleFileChange}
               className="hidden"
               disabled={isLoading}
             />
