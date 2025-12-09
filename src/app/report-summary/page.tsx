@@ -50,7 +50,7 @@ export default function ReportSummaryPage() {
       // This is a placeholder for actual image-to-text conversion.
       // For demonstration, we'll use mock text. A real implementation
       // would use a service to extract text from the image.
-      const mockText = `Simulated text from image: Patient Name: John Doe. Prescription: Amoxicillin 500mg, take one tablet twice daily for 7 days. Also prescribed Ibuprofen 200mg as needed for pain. Follow up with a cardiologist for recent chest pain.`;
+      const mockText = `Simulated text from image: Patient Name: Jane Doe. Thyroid Panel Results: TSH level is 5.2 mIU/L (high), T4 level is 1.1 ng/dL (normal). Doctor's note: Patient reports feeling tired and sluggish. Recommend follow-up to discuss thyroid function.`;
 
       const { result, error } = await analyzeText(mockText);
 
