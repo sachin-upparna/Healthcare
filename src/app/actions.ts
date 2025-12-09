@@ -18,6 +18,8 @@ export async function analyzeText(inputText: string): Promise<{ result?: Analysi
   }
 
   try {
+    // For report summary, we call all three, but for other flows we might only call one.
+    // This function is now primarily for the Report Summary flow.
     const [medicationResult, summaryResult, specialtyResult] = await Promise.allSettled([
       parseMedicationDetails({ inputText }),
       summarizeHealthReport({ inputText }),
@@ -37,9 +39,9 @@ export async function analyzeText(inputText: string): Promise<{ result?: Analysi
     }
     
     if (Object.keys(result).length === 0) {
-        console.error("Medication Error:", medicationResult.status === 'rejected' && medicationResult.reason);
-        console.error("Summary Error:", summaryResult.status === 'rejected' && summaryResult.reason);
-        console.error("Specialty Error:", specialtyResult.status === 'rejected' && specialtyResult.reason);
+        console.error("Medication Error:", medicationResult.status === 'rejected' ? medicationResult.reason : 'N/A');
+        console.error("Summary Error:", summaryResult.status === 'rejected' ? summaryResult.reason : 'N/A');
+        console.error("Specialty Error:", specialtyResult.status === 'rejected' ? specialtyResult.reason : 'N/A');
         throw new Error("All AI analyses failed.");
     }
 
