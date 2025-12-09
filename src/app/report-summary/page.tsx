@@ -3,7 +3,7 @@
 import { useState, useRef, ChangeEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { analyzeText, type AnalysisResult } from '@/app/actions';
+import { analyzeImage, type AnalysisResult } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, UploadCloud, ArrowLeft } from 'lucide-react';
 import { HealthResults } from '@/components/health-results';
@@ -32,7 +32,7 @@ export default function ReportSummaryPage() {
   };
 
   const handleSubmit = async () => {
-    if (!selectedFile) {
+    if (!previewUrl) {
       toast({
         variant: 'destructive',
         title: 'No file selected',
@@ -44,39 +44,21 @@ export default function ReportSummaryPage() {
     setIsLoading(true);
     setResults(null);
 
-    const reader = new FileReader();
-    reader.readAsDataURL(selectedFile);
-    reader.onload = async () => {
-      // This is a placeholder for actual image-to-text conversion.
-      // For demonstration, we'll use mock text. A real implementation
-      // would use a service to extract text from the image.
-      const mockText = `Simulated text from image: Patient Name: Jane Doe. Thyroid Panel Results: TSH level is 5.2 mIU/L (high), T4 level is 1.1 ng/dL (normal). Doctor's note: Patient reports feeling tired and sluggish. Recommend follow-up to discuss thyroid function.`;
+    const { result, error } = await analyzeImage(previewUrl);
 
-      const { result, error } = await analyzeText(mockText);
-
-      if (error) {
-        toast({
-          variant: 'destructive',
-          title: 'Analysis Error',
-          description: error,
-        });
-      }
-
-      if (result) {
-        setResults(result);
-      }
-
-      setIsLoading(false);
-    };
-    reader.onerror = (error) => {
-      console.error('Error reading file:', error);
+    if (error) {
       toast({
         variant: 'destructive',
-        title: 'File Read Error',
-        description: 'Could not read the selected file.',
+        title: 'Analysis Error',
+        description: error,
       });
-      setIsLoading(false);
-    };
+    }
+
+    if (result) {
+      setResults(result);
+    }
+
+    setIsLoading(false);
   };
 
   return (

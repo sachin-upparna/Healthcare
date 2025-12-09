@@ -3,7 +3,8 @@
 import { useState, useRef, ChangeEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { parseMedicationDetails, type ParseMedicationDetailsOutput } from '@/ai/flows/parse-medication-details';
+import { analyzeTextForMedication } from '@/app/actions';
+import type { ParseMedicationDetailsOutput } from '@/ai/flows/parse-medication-details';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, UploadCloud, BellPlus, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
@@ -87,7 +88,7 @@ export default function TabletReminderPage() {
   };
 
   const handleSubmit = async () => {
-    if (!selectedFile) {
+    if (!previewUrl) {
       toast({
         variant: 'destructive',
         title: 'No file selected',
@@ -99,34 +100,22 @@ export default function TabletReminderPage() {
     setIsLoading(true);
     setResults(null);
 
-    const reader = new FileReader();
-    reader.readAsDataURL(selectedFile);
-    reader.onload = async () => {
-      const mockText = `Simulated text from image: Prescription for Jane Smith. Medication: Metformin 500mg. Instructions: Take 1-0-1. Notes for patient: Monitor blood sugar levels.`;
-
-      try {
-        const result = await parseMedicationDetails({ inputText: mockText });
-        setResults(result);
-      } catch (e) {
-        console.error(e);
-        toast({
-          variant: 'destructive',
-          title: 'Analysis Error',
-          description: 'Failed to extract medication details.',
-        });
-      } finally {
-        setIsLoading(false);
+    try {
+      const { result, error } = await analyzeTextForMedication(previewUrl);
+      if (error) {
+          throw new Error(error);
       }
-    };
-    reader.onerror = (error) => {
-      console.error('Error reading file:', error);
+      setResults(result || null);
+    } catch (e: any) {
+      console.error(e);
       toast({
         variant: 'destructive',
-        title: 'File Read Error',
-        description: 'Could not read the selected file.',
+        title: 'Analysis Error',
+        description: e.message || 'Failed to extract medication details.',
       });
+    } finally {
       setIsLoading(false);
-    };
+    }
   };
 
   return (
@@ -163,7 +152,7 @@ export default function TabletReminderPage() {
               type="file"
               accept="image/*"
               ref={fileInputRef}
-              onChange={handleFileChange}
+              onChange={handleFilechange}
               className="hidden"
               disabled={isLoading}
             />
