@@ -38,10 +38,6 @@ export default function AppointmentRoutingPage() {
           sender: 'ai',
           text: `Based on your symptoms, you might consider consulting with a ${suggestedSpecialty}.`
         },
-        {
-            sender: 'ai',
-            text: `Would you like me to find a ${suggestedSpecialty} near you?`
-        }
       ]);
     } catch (e) {
       console.error(e);
