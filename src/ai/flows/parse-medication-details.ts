@@ -41,10 +41,21 @@ const prompt = ai.definePrompt({
   prompt: `You are an AI assistant specialized in parsing health-related text to identify medication details.
 
   Given the following text, extract all medications mentioned, including their name, dose, timing instructions, and any notes written for the patient.
+
+  **IMPORTANT**: If you see a frequency pattern like '1-0-1', '1-1-1', or '0-1-0', interpret it as follows:
+  - '1-1-1' means 'Morning, Afternoon, and Night'.
+  - '1-0-1' means 'Morning and Night'.
+  - '1-1-0' means 'Morning and Afternoon'.
+  - '0-1-1' means 'Afternoon and Night'.
+  - '1-0-0' means 'Morning'.
+  - '0-1-0' means 'Afternoon'.
+  - '0-0-1' means 'Night'.
+  Place this interpreted text (e.g., 'Morning and Night') in the "timing" field of the output.
+
   Respond in a structured JSON format that contains an array named "medications". Each object in the "medications" array must contain the following keys:
   - "name": The name of the medication.
   - "dose": The dosage of the medication.
-  - "timing": The timing instructions for the medication.
+  - "timing": The timing instructions for the medication, with frequency patterns interpreted as described above.
   - "notes": Any notes related to the medication.
 
   Text: {{{inputText}}}

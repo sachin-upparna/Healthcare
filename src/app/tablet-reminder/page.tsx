@@ -31,6 +31,61 @@ export default function TabletReminderPage() {
     }
   };
 
+  const createGoogleCalendarLink = (med: { name: string; dose: string; timing: string; }) => {
+    const timing = med.timing.toLowerCase();
+    const today = new Date();
+    today.setSeconds(0);
+    today.setMilliseconds(0);
+
+    let recurrenceRule = '';
+    const eventTimes: Date[] = [];
+
+    // Rough time slots: Morning (8am), Afternoon (1pm), Night (8pm)
+    if (timing.includes('morning')) {
+        const morningTime = new Date(today);
+        morningTime.setHours(8, 0);
+        eventTimes.push(morningTime);
+    }
+    if (timing.includes('afternoon')) {
+        const afternoonTime = new Date(today);
+        afternoonTime.setHours(13, 0);
+        eventTimes.push(afternoonTime);
+    }
+    if (timing.includes('night')) {
+        const nightTime = new Date(today);
+        nightTime.setHours(20, 0);
+        eventTimes.push(nightTime);
+    }
+
+    if (eventTimes.length === 0) { // Default if no specific time found
+        const defaultTime = new Date(today);
+        defaultTime.setHours(9, 0);
+        eventTimes.push(defaultTime);
+    }
+
+    // Create a base URL
+    const baseUrl = 'https://www.google.com/calendar/render?action=TEMPLATE';
+    const title = encodeURIComponent(`Take: ${med.name} (${med.dose})`);
+    
+    // For simplicity, we create a link for the first time slot and let the user set up recurrence
+    // More complex logic could create separate events or use RRULE
+    const startTime = eventTimes[0];
+    const endTime = new Date(startTime.getTime() + 15 * 60000); // 15-minute duration
+
+    const toISOStringWithoutMS = (date: Date) => date.toISOString().replace(/\.\d{3}Z$/, 'Z').replace(/[-:]/g, '');
+
+    const dates = `${toISOStringWithoutMS(startTime)}/${toISOStringWithoutMS(endTime)}`;
+    
+    let description = `Reminder to take ${med.name} (${med.dose}). Full timing: ${med.timing}.`;
+    if(eventTimes.length > 1) {
+        description += ` This event is for the first dose of the day. Please set up a recurring event as needed for other times.`
+    }
+
+    const details = encodeURIComponent(description);
+
+    return `${baseUrl}&text=${title}&dates=${dates}&details=${details}&sf=true&output=xml`;
+  };
+
   const handleSubmit = async () => {
     if (!selectedFile) {
       toast({
@@ -47,7 +102,7 @@ export default function TabletReminderPage() {
     const reader = new FileReader();
     reader.readAsDataURL(selectedFile);
     reader.onload = async () => {
-      const mockText = `Simulated text from image: Prescription for Jane Smith. Medication: Metformin 500mg. Instructions: Take one tablet by mouth twice a day with meals. Notes for patient: Monitor blood sugar levels.`;
+      const mockText = `Simulated text from image: Prescription for Jane Smith. Medication: Metformin 500mg. Instructions: Take 1-0-1. Notes for patient: Monitor blood sugar levels.`;
 
       try {
         const result = await parseMedicationDetails({ inputText: mockText });
@@ -156,9 +211,11 @@ export default function TabletReminderPage() {
                     </div>
                   )}
                 </CardContent>
-                <CardFooter>
-                    <Button className="w-full">
-                        <BellPlus className="mr-2 h-4 w-4"/> Create Reminder
+                <CardFooter className="flex-col gap-2">
+                    <Button asChild className="w-full">
+                        <a href={createGoogleCalendarLink(med)} target="_blank" rel="noopener noreferrer">
+                            <BellPlus className="mr-2 h-4 w-4"/> Add to Google Calendar
+                        </a>
                     </Button>
                 </CardFooter>
               </Card>
