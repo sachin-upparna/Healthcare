@@ -10,7 +10,7 @@
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221 83% 45%; /* Deep Professional Blue */
+    --primary: 221 83% 53%; /* Vibrant Action Blue */
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -22,8 +22,8 @@
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 221 83% 45%;
-    --radius: 0.75rem;
+    --ring: 221 83% 53%;
+    --radius: 1rem;
   }
 
   .dark {
@@ -54,29 +54,36 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground overflow-x-hidden;
-    background: linear-gradient(-45deg, #f0f4ff, #fff5f5, #eef2ff, #fff0f0);
+    @apply bg-background text-foreground overflow-x-hidden selection:bg-primary/20;
+    background: linear-gradient(-45deg, #eef2ff, #fff5f5, #e0e7ff, #ffe4e6);
     background-size: 400% 400%;
-    animation: gradient 15s ease infinite;
+    animation: gradient 12s ease infinite;
   }
 }
 
 @keyframes gradient {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 .glass-card {
-  @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-xl;
+  @apply bg-white/80 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)];
 }
 
 .feature-card {
-  @apply transition-all duration-300 hover:scale-105 hover:shadow-2xl border-none;
+  @apply transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] border-none;
+}
+
+.text-gradient {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent;
+}
+
+.btn-hover-effect {
+  @apply relative overflow-hidden transition-all active:scale-95;
+}
+
+.btn-hover-effect::after {
+  content: '';
+  @apply absolute inset-0 bg-white/20 opacity-0 transition-opacity hover:opacity-100;
 }

@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { suggestDoctorSpecialty } from '@/ai/flows/suggest-doctor-specialty';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, User, Bot, Send, ArrowLeft } from 'lucide-react';
+import { Loader2, User, Bot, Send, ArrowLeft, MessageSquare, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 
 interface Message {
@@ -18,25 +18,33 @@ export default function AppointmentRoutingPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [symptoms, setSymptoms] = useState('');
   const [chatHistory, setChatHistory] = useState<Message[]>([
-    { sender: 'ai', text: 'What symptoms are you experiencing?' }
+    { sender: 'ai', text: 'Hello! I am your symptom guide. What health concerns or symptoms are you experiencing today?' }
   ]);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  const handleSendMessage = async () => {
-    if (!symptoms.trim()) return;
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [chatHistory, isLoading]);
 
-    const newHistory: Message[] = [...chatHistory, { sender: 'user', text: symptoms }];
+  const handleSendMessage = async () => {
+    if (!symptoms.trim() || isLoading) return;
+
+    const userText = symptoms;
+    const newHistory: Message[] = [...chatHistory, { sender: 'user', text: userText }];
     setChatHistory(newHistory);
     setSymptoms('');
     setIsLoading(true);
 
     try {
-      const { suggestedSpecialty } = await suggestDoctorSpecialty({ inputText: symptoms });
+      const { suggestedSpecialty } = await suggestDoctorSpecialty({ inputText: userText });
       setChatHistory([
         ...newHistory,
         {
           sender: 'ai',
-          text: `Based on your symptoms, you might consider consulting with a ${suggestedSpecialty}.`
+          text: `Based on the symptoms you've described, I suggest consulting with a ${suggestedSpecialty}. They specialize in this area and can provide a proper clinical evaluation.`
         },
       ]);
     } catch (e) {
@@ -48,7 +56,7 @@ export default function AppointmentRoutingPage() {
       });
       setChatHistory([
         ...newHistory,
-        { sender: 'ai', text: 'I had trouble analyzing that. Could you describe your symptoms differently?' }
+        { sender: 'ai', text: 'I had a bit of trouble analyzing that. Could you describe your symptoms again with more detail?' }
       ]);
     } finally {
       setIsLoading(false);
@@ -56,64 +64,99 @@ export default function AppointmentRoutingPage() {
   };
 
   return (
-    <main className="flex min-h-screen w-full flex-col items-center p-4 sm:p-8 md:p-12">
-      <div className="w-full max-w-2xl">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
-            <ArrowLeft className="w-4 h-4" />
-            Back to Home
+    <main className="flex min-h-screen w-full flex-col items-center p-6 sm:p-12">
+      <div className="w-full max-w-3xl mb-12">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary/80 mb-8 group transition-all">
+          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+          Return to Dashboard
         </Link>
+        <div className="flex flex-col items-center text-center">
+          <div className="p-4 bg-primary/10 rounded-3xl mb-6 shadow-sm">
+            <MessageSquare className="w-10 h-10 text-primary" />
+          </div>
+          <h1 className="text-5xl font-black tracking-tight text-foreground mb-4">
+            Symptom Guide
+          </h1>
+          <p className="text-xl text-muted-foreground max-w-xl">
+            Chat with our AI assistant to find the right medical department for your symptoms.
+          </p>
+        </div>
       </div>
 
-      <div className="flex flex-col items-center text-center max-w-2xl mb-8">
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground font-headline">
-          Appointment Routing
-        </h1>
-        <p className="mt-4 text-lg text-muted-foreground">
-          Describe your symptoms in the chat below, and our AI will suggest the right type of doctor to see.
-        </p>
-      </div>
-
-      <Card className="w-full max-w-2xl shadow-lg">
-        <CardHeader>
-          <CardTitle className="font-headline">Symptom Checker</CardTitle>
+      <Card className="w-full max-w-3xl glass-card border-none rounded-[2rem] overflow-hidden flex flex-col shadow-2xl animate-in fade-in slide-in-from-bottom-8 duration-700">
+        <CardHeader className="bg-primary p-6">
+          <div className="flex items-center gap-3">
+            <div className="bg-white/20 p-2 rounded-xl">
+              <Bot className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <CardTitle className="text-white text-xl font-bold">HealthParse AI Assistant</CardTitle>
+              <p className="text-white/70 text-sm font-medium">Ready to help you find care</p>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-4 h-80 overflow-y-auto p-4 border rounded-md bg-muted/20">
+        
+        <CardContent className="p-0 flex-1">
+          <div 
+            ref={scrollRef}
+            className="h-[450px] overflow-y-auto p-8 space-y-6 scroll-smooth"
+          >
             {chatHistory.map((message, index) => (
-              <div key={index} className={`flex items-start gap-3 ${message.sender === 'user' ? 'justify-end' : ''}`}>
-                {message.sender === 'ai' && <Bot className="w-6 h-6 text-primary flex-shrink-0" />}
-                <div className={`rounded-lg px-4 py-2 max-w-[80%] ${message.sender === 'user' ? 'bg-primary text-primary-foreground' : 'bg-background'}`}>
-                  <p>{message.text}</p>
+              <div 
+                key={index} 
+                className={`flex items-start gap-4 ${message.sender === 'user' ? 'flex-row-reverse' : ''} animate-in fade-in slide-in-from-bottom-2 duration-300`}
+              >
+                <div className={`p-2 rounded-xl flex-shrink-0 ${message.sender === 'user' ? 'bg-primary' : 'bg-muted'}`}>
+                  {message.sender === 'ai' ? <Bot className="w-5 h-5 text-primary" /> : <User className="w-5 h-5 text-white" />}
                 </div>
-                {message.sender === 'user' && <User className="w-6 h-6 text-muted-foreground flex-shrink-0" />}
+                <div className={`rounded-2xl px-6 py-4 max-w-[80%] shadow-sm ${
+                  message.sender === 'user' 
+                  ? 'bg-primary text-white font-medium rounded-tr-none' 
+                  : 'bg-white border text-foreground font-medium rounded-tl-none'
+                }`}>
+                  <p className="leading-relaxed">{message.text}</p>
+                </div>
               </div>
             ))}
             {isLoading && (
-              <div className="flex items-start gap-3">
-                  <Bot className="w-6 h-6 text-primary flex-shrink-0" />
-                  <div className="rounded-lg px-4 py-2 bg-background">
-                      <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                  </div>
+              <div className="flex items-start gap-4 animate-in fade-in duration-300">
+                <div className="p-2 bg-muted rounded-xl">
+                  <Bot className="w-5 h-5 text-primary" />
+                </div>
+                <div className="rounded-2xl px-6 py-4 bg-white border font-medium rounded-tl-none flex items-center gap-2">
+                  <span className="text-muted-foreground">Analyzing symptoms</span>
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                </div>
               </div>
             )}
           </div>
         </CardContent>
-        <CardFooter>
-          <div className="flex w-full items-center space-x-2">
+
+        <CardFooter className="p-8 border-t bg-muted/20">
+          <div className="flex w-full items-center gap-4 bg-white p-2 rounded-2xl border shadow-inner focus-within:ring-2 ring-primary/20 transition-all">
             <Input
               value={symptoms}
               onChange={(e) => setSymptoms(e.target.value)}
-              placeholder="Type your symptoms here..."
+              placeholder="E.g., I have a persistent cough and mild fever..."
               onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
               disabled={isLoading}
+              className="border-none shadow-none focus-visible:ring-0 text-lg px-4"
             />
-            <Button onClick={handleSendMessage} disabled={isLoading}>
-              <Send className="h-4 w-4" />
-              <span className="sr-only">Send</span>
+            <Button 
+              onClick={handleSendMessage} 
+              disabled={isLoading || !symptoms.trim()}
+              className="h-12 w-12 rounded-xl p-0 shrink-0 shadow-lg shadow-primary/20"
+            >
+              {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
             </Button>
           </div>
         </CardFooter>
       </Card>
+      
+      <div className="mt-8 flex items-center gap-2 text-muted-foreground text-sm font-medium">
+        <Sparkles className="w-4 h-4 text-primary" />
+        AI provides general suggestions. Always consult a healthcare professional for diagnosis.
+      </div>
     </main>
   );
 }
