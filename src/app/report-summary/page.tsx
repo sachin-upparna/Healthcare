@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { analyzeImage, type AnalysisResult } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UploadCloud, ArrowLeft } from 'lucide-react';
+import { Loader2, UploadCloud, ArrowLeft, FileText, Sparkles } from 'lucide-react';
 import { HealthResults } from '@/components/health-results';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -22,7 +22,7 @@ export default function ReportSummaryPage() {
     const file = event.target.files?.[0];
     if (file) {
       setSelectedFile(file);
-      setResults(null); // Reset results when a new file is selected
+      setResults(null);
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewUrl(reader.result as string);
@@ -62,33 +62,39 @@ export default function ReportSummaryPage() {
   };
 
   return (
-    <main className="flex min-h-screen w-full flex-col items-center p-4 sm:p-8 md:p-12">
-        <div className="w-full max-w-2xl">
-            <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
-                <ArrowLeft className="w-4 h-4" />
-                Back to Home
-            </Link>
+    <main className="flex min-h-screen w-full flex-col items-center p-6 sm:p-12">
+      <div className="w-full max-w-3xl mb-8">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 mb-6 group transition-colors">
+          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+          Back to Home
+        </Link>
+        <div className="flex flex-col items-center text-center">
+          <div className="p-3 bg-primary/10 rounded-2xl mb-4">
+            <FileText className="w-8 h-8 text-primary" />
+          </div>
+          <h1 className="text-4xl font-black tracking-tight text-foreground">
+            Report Summary
+          </h1>
+          <p className="mt-4 text-lg text-muted-foreground max-w-xl">
+            Upload your medical report and let our AI turn complex medical terms into clear, simple language.
+          </p>
         </div>
-
-      <div className="flex flex-col items-center text-center max-w-2xl mb-8">
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground font-headline">
-          Report Summary
-        </h1>
-        <p className="mt-4 text-lg text-muted-foreground">
-          Upload a photo of your medical report or prescription to get a quick, easy-to-understand summary.
-        </p>
       </div>
 
-      <Card className="w-full max-w-2xl shadow-lg">
-        <CardHeader>
-          <CardTitle className="font-headline">Upload Photo</CardTitle>
+      <Card className="w-full max-w-3xl glass-card border-none overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-xl font-bold flex items-center gap-2">
+            Step 1: Upload Report
+          </CardTitle>
           <CardDescription>
-            Click the box below to select an image of your report.
+            Image must be clear and all text should be visible.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div
-            className="border-2 border-dashed border-muted rounded-lg p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-muted/50 transition-colors"
+            className={`border-2 border-dashed rounded-xl p-12 flex flex-col items-center justify-center text-center cursor-pointer transition-all ${
+              previewUrl ? 'border-primary bg-primary/5' : 'border-muted hover:border-primary hover:bg-muted/50'
+            }`}
             onClick={() => fileInputRef.current?.click()}
           >
             <input
@@ -100,20 +106,32 @@ export default function ReportSummaryPage() {
               disabled={isLoading}
             />
             {previewUrl ? (
-              <div className="relative w-48 h-48">
-                <Image src={previewUrl} alt="Prescription preview" layout="fill" objectFit="contain" className="rounded-md" />
+              <div className="relative w-full aspect-[4/3] max-h-[300px]">
+                <Image src={previewUrl} alt="Report preview" fill className="object-contain rounded-lg" />
               </div>
             ) : (
               <>
-                <UploadCloud className="w-12 h-12 text-muted-foreground" />
-                <p className="mt-4 text-muted-foreground">Click or drag to upload</p>
+                <div className="p-4 bg-muted rounded-full mb-4">
+                  <UploadCloud className="w-10 h-10 text-muted-foreground" />
+                </div>
+                <p className="text-lg font-medium">Click or drag to upload image</p>
+                <p className="text-sm text-muted-foreground mt-1">Supports JPG, PNG, WEBP</p>
               </>
             )}
           </div>
         </CardContent>
-        <CardFooter className="flex-col gap-4 items-stretch">
-          <Button onClick={handleSubmit} disabled={isLoading || !selectedFile} size="lg">
-            {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Analyze Report'}
+        <CardFooter className="bg-muted/30 p-6">
+          <Button 
+            onClick={handleSubmit} 
+            disabled={isLoading || !selectedFile} 
+            size="lg" 
+            className="w-full h-12 text-lg font-bold shadow-lg shadow-primary/20"
+          >
+            {isLoading ? (
+              <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Analyzing Report...</>
+            ) : (
+              <><Sparkles className="mr-2 h-5 w-5" /> Generate Summary</>
+            )}
           </Button>
         </CardFooter>
       </Card>
